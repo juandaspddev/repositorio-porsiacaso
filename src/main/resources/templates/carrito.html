@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle} ?: 'Carrito - Fashotf Delivery'">Carrito - Fashotf Delivery</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <div class="logo-icon"><i class="fa-solid fa-bolt"></i></div>
+    <span class="logo-text">FASHOTF</span>
+    <span class="logo-sub">DELIVERY</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/"><i class="fa-solid fa-compass"></i> Explorar</a></li>
+    <li><a href="/menu"><i class="fa-solid fa-utensils"></i> Menú</a></li>
+    <li><a href="/ofertas"><i class="fa-solid fa-fire"></i> Ofertas</a></li>
+    <li><a href="/rastreo"><i class="fa-solid fa-map-pin"></i> Rastreo</a></li>
+    <li><a href="/historial"><i class="fa-solid fa-clock-rotate-left"></i> Historial</a></li>
+    <li><a href="/cliente"><i class="fa-solid fa-user"></i> Mi Cuenta</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="/carrito" class="btn-cart active" aria-label="Carrito">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <span class="cart-count" id="cartCount">0</span>
+    </a>
+    <a href="/login" class="btn-login"><i class="fa-solid fa-right-to-bracket"></i> Sesión</a>
+    <button class="hamburger" onclick="toggleMobile()" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button>
+  </div>
+</nav>
+
+<section class="page-header">
+  <div class="container">
+    <h1 class="page-header-title"><i class="fa-solid fa-cart-shopping"></i> Tu Carrito</h1>
+    <p>Revisa tu pedido antes de confirmar</p>
+  </div>
+</section>
+
+<div class="container">
+  <div id="cartContent" class="cart-content"></div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      © <span th:text="${currentYear} ?: '2026'">2026</span> FASHOTF DELIVERY. Todos los derechos reservados.
+    </div>
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script src="/js/products.js"></script>
+<script>
+const IMAGES = {
+  1: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=300&q=80',
+  2: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=300&q=80',
+  3: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=80',
+  4: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=300&q=80',
+  5: 'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?auto=format&fit=crop&w=300&q=80',
+  6: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=300&q=80',
+  7: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=300&q=80',
+  8: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=300&q=80'
+};
+
+const RESTS = {
+  1: 'Burger Palace',
+  2: 'Pizza Roma',
+  3: 'Fresh Bowl',
+  4: 'Tokyo House',
+  5: 'Chicken Bros',
+  6: 'Sweet Corner',
+  7: 'Café Urbano',
+  8: 'Smash House'
+};
+
+let appliedDiscount = 0;
+
+function saveAndSyncCart(updatedCart) {
+  cart = updatedCart;
+  localStorage.setItem('fashotf_cart', JSON.stringify(cart));
+  updateCartCount();
+}
+
+function recalculateSummary(subtotal, delivery) {
+  const effectiveDiscount = Math.min(appliedDiscount, subtotal);
+  const total = Math.max(0, subtotal + delivery - effectiveDiscount);
+
+  const discountRow = document.getElementById('discountRow');
+  const discountVal = document.getElementById('discountVal');
+  const totalDisplay = document.getElementById('totalDisplay');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+
+  if (discountRow && discountVal) {
+    if (effectiveDiscount > 0) {
+      discountRow.style.display = 'flex';
+      discountVal.textContent = '-' + formatCOP(effectiveDiscount);
+    } else {
+      discountRow.style.display = 'none';
+    }
+  }
+
+  if (totalDisplay) {
+    totalDisplay.textContent = formatCOP(total);
+  }
+
+  if (checkoutBtn) {
+    checkoutBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Confirmar Pedido · ${formatCOP(total)}`;
+  }
+}
+
+function renderCart() {
+  const currentCart = JSON.parse(localStorage.getItem('fashotf_cart') || '[]');
+  const container = document.getElementById('cartContent');
+  if (!container) return;
+
+  if (!currentCart.length) {
+    appliedDiscount = 0;
+    container.innerHTML = `
+      <div class="empty-cart">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <h2>Tu carrito está vacío</h2>
+        <p>Agrega productos desde nuestro menú</p>
+        <a href="/menu" class="btn-primary"><i class="fa-solid fa-utensils"></i> Explorar Menú</a>
+      </div>
+    `;
+    return;
+  }
+
+  const subtotal = currentCart.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 1), 0);
+  const delivery = subtotal > 30000 ? 0 : 3500;
+  const effectiveDiscount = Math.min(appliedDiscount, subtotal);
+  const total = Math.max(0, subtotal + delivery - effectiveDiscount);
+
+  container.innerHTML = `
+    <div class="cart-layout">
+      <div>
+        <h2 class="cart-title">${currentCart.length} producto(s) en tu carrito</h2>
+        <div class="cart-items" id="cartItems">
+          ${currentCart.map((item, idx) => `
+            <div class="cart-item" id="item-${idx}">
+              <div class="cart-item-img">
+                <img src="${item.image || IMAGES[item.id] || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=80'}" alt="${item.name}" />
+              </div>
+              <div class="cart-item-info">
+                <div class="cart-item-name">${item.name}</div>
+                <div class="cart-item-rest"><i class="fa-solid fa-store"></i> ${RESTS[item.id] || 'Restaurante'}</div>
+                <div class="qty-ctrl">
+                  <button type="button" class="qty-btn" onclick="changeQty(${idx}, -1)"><i class="fa-solid fa-minus"></i></button>
+                  <span class="qty-num">${item.qty}</span>
+                  <button type="button" class="qty-btn" onclick="changeQty(${idx}, 1)"><i class="fa-solid fa-plus"></i></button>
+                </div>
+              </div>
+              <div class="cart-item-actions">
+                <div class="cart-item-price">${formatCOP(item.price * item.qty)}</div>
+                <button type="button" class="del-btn" onclick="removeItem(${idx})"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="order-summary">
+        <div class="summary-card">
+          <div class="summary-title">Resumen del pedido</div>
+          <div class="coupon-row">
+            <input type="text" placeholder="Código de descuento" id="couponInput" />
+            <button type="button" onclick="applyCoupon()">Aplicar</button>
+          </div>
+          <div class="summary-row"><span>Subtotal</span><span>${formatCOP(subtotal)}</span></div>
+          <div class="summary-row">
+            <span>Domicilio</span>
+            <span>${delivery === 0 ? '<span class="delivery-free">Gratis</span>' : formatCOP(delivery)}</span>
+          </div>
+          <div class="summary-row discount-row" id="discountRow" style="${effectiveDiscount > 0 ? 'display: flex;' : 'display: none;'}">
+            <span class="discount-label">Descuento</span>
+            <span class="discount-value" id="discountVal">-${formatCOP(effectiveDiscount)}</span>
+          </div>
+          <div class="summary-total">
+            <span>Total</span>
+            <span id="totalDisplay">${formatCOP(total)}</span>
+          </div>
+          <div class="payment-block">
+            <div class="payment-title">MÉTODO DE PAGO</div>
+            <div class="pay-methods">
+              <div class="pay-method active" onclick="selectPay(this)"><i class="fa-solid fa-credit-card"></i><span>Tarjeta</span></div>
+              <div class="pay-method" onclick="selectPay(this)"><i class="fa-solid fa-money-bill-wave"></i><span>Efectivo</span></div>
+              <div class="pay-method" onclick="selectPay(this)"><i class="fa-solid fa-mobile-screen-button"></i><span>Nequi</span></div>
+              <div class="pay-method" onclick="selectPay(this)"><i class="fa-solid fa-building-columns"></i><span>Daviplata</span></div>
+            </div>
+          </div>
+          <button type="button" class="btn-primary checkout-btn" id="checkoutBtn" onclick="checkout()">
+            <i class="fa-solid fa-bolt"></i> Confirmar Pedido · ${formatCOP(total)}
+          </button>
+          ${delivery > 0
+            ? `<div class="delivery-note"><i class="fa-solid fa-truck"></i> Agrega ${formatCOP(30000 - subtotal)} más para envío gratis</div>`
+            : '<div class="delivery-note success"><i class="fa-solid fa-check"></i> ¡Tienes envío gratis!</div>'}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function changeQty(idx, delta) {
+  const currentCart = JSON.parse(localStorage.getItem('fashotf_cart') || '[]');
+  if (!currentCart[idx]) return;
+  currentCart[idx].qty = Math.max(1, currentCart[idx].qty + delta);
+  saveAndSyncCart(currentCart);
+  renderCart();
+}
+
+function removeItem(idx) {
+  const currentCart = JSON.parse(localStorage.getItem('fashotf_cart') || '[]');
+  if (!currentCart[idx]) return;
+  currentCart.splice(idx, 1);
+  saveAndSyncCart(currentCart);
+  renderCart();
+  showToast('Producto eliminado', 'fa-trash');
+}
+
+function selectPay(el) {
+  document.querySelectorAll('.pay-method').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function applyCoupon() {
+  const code = (document.getElementById('couponInput')?.value || '').trim().toUpperCase();
+  const currentCart = JSON.parse(localStorage.getItem('fashotf_cart') || '[]');
+  const subtotal = currentCart.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 1), 0);
+  const delivery = subtotal > 30000 ? 0 : 3500;
+
+  if (code === 'FASHOTF10') {
+    appliedDiscount = 2000;
+    recalculateSummary(subtotal, delivery);
+    showToast('Cupón aplicado: ' + formatCOP(2000), 'fa-tag');
+  } else {
+    appliedDiscount = 0;
+    recalculateSummary(subtotal, delivery);
+    showToast('Cupón inválido', 'fa-circle-xmark');
+  }
+}
+
+function checkout() {
+  const currentCart = JSON.parse(localStorage.getItem('fashotf_cart') || '[]');
+  if (!currentCart.length) return;
+  appliedDiscount = 0;
+  saveAndSyncCart([]);
+  showToast('¡Pedido confirmado! Redirigiendo...', 'fa-circle-check');
+  setTimeout(() => { window.location.href = '/rastreo'; }, 1800);
+}
+
+document.addEventListener('DOMContentLoaded', renderCart);
+</script>
+</body>
+</html>

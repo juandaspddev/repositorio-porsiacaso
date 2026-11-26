@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle} ?: 'Iniciar Sesión - Fashotf Delivery'">Iniciar Sesión - Fashotf Delivery</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+  </div>
+  <div class="auth-grid">
+    <div class="auth-left">
+      <a href="/" class="auth-logo">
+        <div class="logo-icon"><i class="fa-solid fa-bolt"></i></div>
+        <span class="logo-text">FASHOTF</span>
+      </a>
+
+      <div class="tab-row">
+        <button type="button" class="tab-btn active" onclick="switchTab('login', this)">Iniciar Sesión</button>
+        <button type="button" class="tab-btn" onclick="switchTab('register', this)">Registrarse</button>
+      </div>
+
+      <!-- Formulario de Iniciar Sesión -->
+      <div id="loginForm">
+        <div class="auth-title">¡Bienvenido de vuelta!</div>
+        <div class="auth-sub">Inicia sesión en tu cuenta de Fashotf</div>
+
+        <div class="social-auth">
+          <button type="button" class="social-btn" onclick="showToast('Google conectado correctamente', 'fa-globe')">
+            <i class="fa-brands fa-google"></i> Google
+          </button>
+          <button type="button" class="social-btn" onclick="showToast('Facebook conectado correctamente', 'fa-globe')">
+            <i class="fa-brands fa-facebook"></i> Facebook
+          </button>
+        </div>
+        <div class="divider"><span>O continúa con email</span></div>
+
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" placeholder="tu@email.com" id="loginEmail" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Contraseña</label>
+          <input type="password" placeholder="••••••••" id="loginPass" required />
+        </div>
+        <div class="forgot"><a href="#" onclick="showToast('Revisa tu correo para recuperar la contraseña', 'fa-envelope'); return false;">¿Olvidaste tu contraseña?</a></div>
+        <button type="button" class="btn-primary auth-submit-btn" onclick="doLogin()">
+          <i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión
+        </button>
+        <div class="auth-register-link">
+          ¿No tienes cuenta? <a href="#" onclick="switchTab('register', document.querySelectorAll('.tab-btn')[1]); return false;">Regístrate gratis</a>
+        </div>
+      </div>
+
+      <!-- Formulario de Registro -->
+      <div id="registerForm" class="hidden-form">
+        <div class="auth-title">Crea tu cuenta</div>
+        <div class="auth-sub">Únete a Fashotf gratis</div>
+        <div class="form-group">
+          <label for="regName">Nombre completo</label>
+          <input id="regName" type="text" placeholder="Tu nombre y apellido" required />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input id="regEmail" type="email" placeholder="tu@email.com" required />
+        </div>
+        <div class="form-group">
+          <label for="regPhone">Teléfono</label>
+          <input id="regPhone" type="tel" placeholder="+57 300 000 0000" required />
+        </div>
+        <div class="form-group">
+          <label for="regPass">Contraseña</label>
+          <input id="regPass" type="password" placeholder="Mínimo 8 caracteres" required />
+        </div>
+        <button type="button" class="btn-primary auth-submit-btn" onclick="doRegister()">
+          <i class="fa-solid fa-user-plus"></i> Crear Cuenta
+        </button>
+        <div class="auth-terms">
+          Al registrarte aceptas nuestros <a href="/" onclick="return true;">Términos</a> y <a href="/" onclick="return true;">Privacidad</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div class="auth-right-content">
+        <i class="fa-solid fa-rocket big-icon"></i>
+        <h2>Entrega ultrarrápida</h2>
+        <p>Todo lo que necesitas, en la puerta de tu casa</p>
+        <ul>
+          <li><i class="fa-solid fa-bolt"></i> Promedio de entrega: 18 minutos</li>
+          <li><i class="fa-solid fa-map-pin"></i> Rastreo en tiempo real</li>
+          <li><i class="fa-solid fa-crown"></i> FashClub con beneficios exclusivos</li>
+          <li><i class="fa-solid fa-shield-halved"></i> Pagos 100% seguros</li>
+          <li><i class="fa-solid fa-headset"></i> Soporte 24/7</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+  if (loginForm) {
+    loginForm.classList.remove('hidden-form');
+    loginForm.style.display = tab === 'login' ? 'block' : 'none';
+  }
+  if (registerForm) {
+    registerForm.classList.remove('hidden-form');
+    registerForm.style.display = tab === 'register' ? 'block' : 'none';
+  }
+}
+
+async function doLogin() {
+  const correo = (document.getElementById('loginEmail')?.value || '').trim();
+  const contrasena = (document.getElementById('loginPass')?.value || '').trim();
+  if (!correo || !contrasena) {
+    showToast('Completa todos los campos', 'fa-circle-exclamation');
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ correo, contrasena })
+    });
+    const data = await res.json();
+
+    if (res.ok && data.usuario) {
+      if (typeof guardarSesionFashotf === 'function') {
+        guardarSesionFashotf(data);
+      } else {
+        sessionStorage.setItem('usuarioFashotf', JSON.stringify(data.usuario));
+        if (data.idCliente) {
+          sessionStorage.setItem('idClienteFashotf', String(data.idCliente));
+        }
+      }
+      showToast('Sesión iniciada correctamente', 'fa-circle-check');
+      setTimeout(() => { window.location.href = '/menu'; }, 600);
+    } else {
+      showToast(data.error || 'Credenciales inválidas', 'fa-circle-exclamation');
+    }
+  } catch (err) {
+    console.error('Error en login:', err);
+    showToast('Error al conectar con el servidor', 'fa-circle-exclamation');
+  }
+}
+
+async function doRegister() {
+  const fullName = (document.getElementById('regName')?.value || '').trim();
+  const correo = (document.getElementById('regEmail')?.value || '').trim();
+  const telefono = (document.getElementById('regPhone')?.value || '').trim();
+  const contrasena = (document.getElementById('regPass')?.value || '').trim();
+
+  if (!fullName || !correo || !telefono || !contrasena) {
+    showToast('Completa todos los campos del registro', 'fa-circle-exclamation');
+    return;
+  }
+
+  const partes = fullName.split(/\s+/);
+  const nombre = partes.shift() || fullName;
+  const apellido = partes.join(' ');
+
+  try {
+    const res = await fetch('/api/auth/registro', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        nombre,
+        apellido,
+        correo,
+        telefono,
+        contrasena,
+        idRol: 2
+      })
+    });
+    const data = await res.json();
+
+    if (res.ok && data.usuario) {
+      if (typeof guardarSesionFashotf === 'function') {
+        guardarSesionFashotf(data);
+      } else {
+        sessionStorage.setItem('usuarioFashotf', JSON.stringify(data.usuario));
+        if (data.idCliente) {
+          sessionStorage.setItem('idClienteFashotf', String(data.idCliente));
+        }
+      }
+      showToast('¡Cuenta creada! Bienvenido a Fashotf', 'fa-circle-check');
+      setTimeout(() => { window.location.href = '/menu'; }, 600);
+    } else {
+      showToast(data.error || 'No se pudo completar el registro', 'fa-circle-exclamation');
+    }
+  } catch (err) {
+    console.error('Error en registro:', err);
+    showToast('Error al conectar con el servidor', 'fa-circle-exclamation');
+  }
+}
+</script>
+</body>
+</html>

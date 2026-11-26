@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle} ?: 'Menú - Fashotf Delivery'">Menú - Fashotf Delivery</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <div class="logo-icon"><i class="fa-solid fa-bolt"></i></div>
+    <span class="logo-text">FASHOTF</span>
+    <span class="logo-sub">DELIVERY</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/"><i class="fa-solid fa-compass"></i> Explorar</a></li>
+    <li><a href="/menu" class="active"><i class="fa-solid fa-utensils"></i> Menú</a></li>
+    <li><a href="/ofertas"><i class="fa-solid fa-fire"></i> Ofertas</a></li>
+    <li><a href="/rastreo"><i class="fa-solid fa-map-pin"></i> Rastreo</a></li>
+    <li><a href="/historial"><i class="fa-solid fa-clock-rotate-left"></i> Historial</a></li>
+    <li><a href="/cliente"><i class="fa-solid fa-user"></i> Mi Cuenta</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="/carrito" class="btn-cart" aria-label="Carrito">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <span class="cart-count" id="cartCount">0</span>
+    </a>
+    <a href="/login" class="btn-login"><i class="fa-solid fa-right-to-bracket"></i> Sesión</a>
+    <button class="hamburger" onclick="toggleMobile()" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button>
+  </div>
+</nav>
+
+<section class="page-header">
+  <div class="container">
+    <h1 class="page-header-title"><i class="fa-solid fa-utensils"></i> Nuestro Menú</h1>
+    <p>Encuentra tu comida favorita entre más de 200 opciones</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="search-bar search-bar-menu">
+    <input type="text" placeholder="Buscar burgers, pizzas, sushi..." id="searchInput" oninput="applyMenuFilters()" />
+    <button type="button" onclick="applyMenuFilters()"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
+  </div>
+
+  <div class="menu-layout">
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <h3>Categorías</h3>
+        <div class="filter-item active" onclick="selectCategoryFilter(this, 'todos')">
+          <span><i class="fa-solid fa-utensils"></i> Todos</span>
+          <span>200+</span>
+        </div>
+        <div class="filter-item" onclick="selectCategoryFilter(this, 'burger')">
+          <span><i class="fa-solid fa-burger"></i> Burgers</span>
+          <span>45</span>
+        </div>
+        <div class="filter-item" onclick="selectCategoryFilter(this, 'pizza')">
+          <span><i class="fa-solid fa-pizza-slice"></i> Pizzas</span>
+          <span>32</span>
+        </div>
+        <div class="filter-item" onclick="selectCategoryFilter(this, 'sushi')">
+          <span><i class="fa-solid fa-fish"></i> Sushi</span>
+          <span>28</span>
+        </div>
+        <div class="filter-item" onclick="selectCategoryFilter(this, 'pollo')">
+          <span><i class="fa-solid fa-drumstick-bite"></i> Pollo</span>
+          <span>37</span>
+        </div>
+        <div class="filter-item" onclick="selectCategoryFilter(this, 'saludable')">
+          <span><i class="fa-solid fa-leaf"></i> Saludable</span>
+          <span>41</span>
+        </div>
+        <div class="filter-item" onclick="selectCategoryFilter(this, 'bebidas')">
+          <span><i class="fa-solid fa-glass-water"></i> Bebidas</span>
+          <span>19</span>
+        </div>
+        <div class="filter-item" onclick="selectCategoryFilter(this, 'postres')">
+          <span><i class="fa-solid fa-cake-candles"></i> Postres</span>
+          <span>22</span>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>Precio</h3>
+        <div class="price-range">
+          <div class="price-btn" onclick="selectPriceFilter(this, 'all')">Todos</div>
+          <div class="price-btn" onclick="selectPriceFilter(this, 'low')">$0-10.000</div>
+          <div class="price-btn" onclick="selectPriceFilter(this, 'mid')">$10.000-20.000</div>
+          <div class="price-btn" onclick="selectPriceFilter(this, 'high')">$20.000+</div>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>Calificación</h3>
+        <div class="filter-item rating-filter active" onclick="selectRatingFilter(this, 0)">
+          <span><i class="fa-solid fa-star rating-star"></i> Todos</span>
+        </div>
+        <div class="filter-item rating-filter" onclick="selectRatingFilter(this, 5.0)">
+          <span><i class="fa-solid fa-star rating-star"></i> 5.0 Estrellas</span>
+        </div>
+        <div class="filter-item rating-filter" onclick="selectRatingFilter(this, 4.5)">
+          <span><i class="fa-solid fa-star rating-star"></i> 4.5+ Estrellas</span>
+        </div>
+        <div class="filter-item rating-filter" onclick="selectRatingFilter(this, 4.0)">
+          <span><i class="fa-solid fa-star rating-star"></i> 4.0+ Estrellas</span>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="sort-row">
+        <span id="productCount">Mostrando 8 productos</span>
+        <select class="sort-select" id="sortSelect" onchange="applyMenuFilters()">
+          <option value="popular">Más populares</option>
+          <option value="price_asc">Menor precio</option>
+          <option value="price_desc">Mayor precio</option>
+          <option value="rating">Mejor calificación</option>
+        </select>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </main>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      © <span th:text="${currentYear} ?: '2026'">2026</span> FASHOTF DELIVERY. Todos los derechos reservados.
+    </div>
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script src="/js/products.js"></script>
+<script>
+  let activeCategory = 'todos';
+  let activePriceRange = 'all';
+  let activeMinRating = 0;
+
+  function selectCategoryFilter(el, cat) {
+    el.parentElement.querySelectorAll('.filter-item').forEach(item => item.classList.remove('active'));
+    el.classList.add('active');
+    activeCategory = cat;
+    renderMenuGrid();
+  }
+
+  function selectPriceFilter(el, range) {
+    document.querySelectorAll('.price-btn').forEach(btn => btn.classList.remove('active'));
+    el.classList.add('active');
+    activePriceRange = activePriceRange === range && range !== 'all' ? 'all' : range;
+    if (activePriceRange === 'all') {
+      document.querySelectorAll('.price-btn').forEach(btn => btn.classList.remove('active'));
+    } else {
+      el.classList.add('active');
+    }
+    renderMenuGrid();
+  }
+
+  function selectRatingFilter(el, minRating) {
+    document.querySelectorAll('.rating-filter').forEach(item => item.classList.remove('active'));
+    el.classList.add('active');
+    activeMinRating = minRating;
+    renderMenuGrid();
+  }
+
+  function applyMenuFilters() {
+    renderMenuGrid();
+  }
+
+  function renderMenuGrid(catOverride = null) {
+    if (catOverride) {
+      activeCategory = catOverride;
+    }
+
+    const grid = document.getElementById('menuGrid');
+    const countEl = document.getElementById('productCount');
+    if (!grid) return;
+
+    const query = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+    const sortVal = document.getElementById('sortSelect')?.value || 'popular';
+
+    let list = PRODUCTS.filter(p => {
+      const matchCat = activeCategory === 'todos' || p.cat === activeCategory;
+      const matchSearch = !query
+        || p.name.toLowerCase().includes(query)
+        || p.rest.toLowerCase().includes(query);
+      const matchRating = Number(p.rating || 0) >= activeMinRating;
+
+      let matchPrice = true;
+      if (activePriceRange === 'low') matchPrice = p.price <= 10000;
+      else if (activePriceRange === 'mid') matchPrice = p.price > 10000 && p.price <= 20000;
+      else if (activePriceRange === 'high') matchPrice = p.price > 20000;
+
+      return matchCat && matchSearch && matchRating && matchPrice;
+    });
+
+    if (sortVal === 'price_asc') {
+      list = [...list].sort((a, b) => a.price - b.price);
+    } else if (sortVal === 'price_desc') {
+      list = [...list].sort((a, b) => b.price - a.price);
+    } else if (sortVal === 'rating') {
+      list = [...list].sort((a, b) => b.rating - a.rating);
+    }
+
+    if (countEl) {
+      countEl.textContent = `Mostrando ${list.length} productos`;
+    }
+
+    grid.innerHTML = list.map(p => buildProductCardHtml(p, false)).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderMenuGrid();
+  });
+</script>
+</body>
+</html>

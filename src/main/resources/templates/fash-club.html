@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle} ?: 'FashClub - Fashotf Delivery'">FashClub - Fashotf Delivery</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <div class="logo-icon"><i class="fa-solid fa-bolt"></i></div>
+    <span class="logo-text">FASHOTF</span>
+    <span class="logo-sub">DELIVERY</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/"><i class="fa-solid fa-compass"></i> Explorar</a></li>
+    <li><a href="/menu"><i class="fa-solid fa-utensils"></i> Menú</a></li>
+    <li><a href="/ofertas"><i class="fa-solid fa-fire"></i> Ofertas</a></li>
+    <li><a href="/rastreo"><i class="fa-solid fa-map-pin"></i> Rastreo</a></li>
+    <li><a href="/historial"><i class="fa-solid fa-clock-rotate-left"></i> Historial</a></li>
+    <li><a href="/cliente"><i class="fa-solid fa-user"></i> Mi Cuenta</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="/carrito" class="btn-cart" aria-label="Carrito">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <span class="cart-count" id="cartCount">0</span>
+    </a>
+    <a href="/login" class="btn-login"><i class="fa-solid fa-right-to-bracket"></i> Sesión</a>
+    <button class="hamburger" onclick="toggleMobile()" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button>
+  </div>
+</nav>
+
+<div class="club-hero">
+  <div class="orb orb1"></div>
+  <i class="fa-solid fa-crown crown-big"></i>
+  <h1>FASHCLUB PREMIUM</h1>
+  <p>Únete al club y disfruta de beneficios exclusivos en cada pedido</p>
+  <a href="#planes" class="btn-primary big"><i class="fa-solid fa-crown"></i> Ver Planes</a>
+</div>
+
+<div class="benefits-section container">
+  <div class="section-header club-section-header">
+    <h2><i class="fa-solid fa-award section-icon-purple"></i> Beneficios exclusivos</h2>
+  </div>
+  <div class="benefits-grid">
+    <div class="benefit-card">
+      <i class="fa-solid fa-bolt benefit-icon"></i>
+      <div class="benefit-title">Envío prioritario</div>
+      <div class="benefit-desc">Tus pedidos siempre primero en la cola</div>
+    </div>
+    <div class="benefit-card">
+      <i class="fa-solid fa-percent benefit-icon"></i>
+      <div class="benefit-title">Cashback 5%</div>
+      <div class="benefit-desc">Recibe saldo en cada compra</div>
+    </div>
+    <div class="benefit-card">
+      <i class="fa-solid fa-gift benefit-icon"></i>
+      <div class="benefit-title">Cupones mensuales</div>
+      <div class="benefit-desc">4 cupones de $5.000 cada mes</div>
+    </div>
+    <div class="benefit-card">
+      <i class="fa-solid fa-headset benefit-icon"></i>
+      <div class="benefit-title">Soporte 24/7</div>
+      <div class="benefit-desc">Chat exclusivo con agente dedicado</div>
+    </div>
+    <div class="benefit-card">
+      <i class="fa-solid fa-star benefit-icon"></i>
+      <div class="benefit-title">Puntos dobles</div>
+      <div class="benefit-desc">Acumula FashPoints al doble de velocidad</div>
+    </div>
+    <div class="benefit-card">
+      <i class="fa-solid fa-bell benefit-icon"></i>
+      <div class="benefit-title">Ofertas anticipadas</div>
+      <div class="benefit-desc">Acceso antes que nadie a las promos</div>
+    </div>
+    <div class="benefit-card">
+      <i class="fa-solid fa-utensils benefit-icon"></i>
+      <div class="benefit-title">Menú premium</div>
+      <div class="benefit-desc">Platos exclusivos solo para miembros</div>
+    </div>
+    <div class="benefit-card">
+      <i class="fa-solid fa-cake-candles benefit-icon"></i>
+      <div class="benefit-title">Regalo de cumpleaños</div>
+      <div class="benefit-desc">Sorpresa especial en tu día</div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="planes">
+  <div class="section-header club-plans-header">
+    <h2><i class="fa-solid fa-gem section-icon-purple"></i> Elige tu plan</h2>
+  </div>
+  <div class="plans-grid">
+    <!-- PLAN BÁSICO -->
+    <div class="plan-card">
+      <i class="fa-solid fa-star plan-icon club-plan-icon"></i>
+      <div class="plan-name">Básico</div>
+      <div class="plan-price plan-price-text">Gratis</div>
+      <div class="plan-period">Para siempre</div>
+      <div class="plan-features">
+        <div class="plan-feature"><i class="fa-solid fa-check"></i> Acceso al menú completo</div>
+        <div class="plan-feature"><i class="fa-solid fa-check"></i> Rastreo en tiempo real</div>
+        <div class="plan-feature no"><i class="fa-solid fa-xmark"></i> Envío gratis</div>
+        <div class="plan-feature no"><i class="fa-solid fa-xmark"></i> Cashback</div>
+        <div class="plan-feature no"><i class="fa-solid fa-xmark"></i> Soporte prioritario</div>
+      </div>
+      <button type="button" class="btn-secondary club-plan-button" onclick="showToast('Ya estás usando el plan Básico', 'fa-star')">
+        Plan actual
+      </button>
+    </div>
+
+    <!-- PLAN PREMIUM -->
+    <div class="plan-card featured">
+      <i class="fa-solid fa-crown plan-icon premium-plan-icon"></i>
+      <div class="plan-name">FashClub Premium</div>
+      <div class="plan-price plan-price-purple">$9.000<span>/mes</span></div>
+      <div class="plan-period">Facturado mensualmente</div>
+      <div class="plan-features">
+        <div class="plan-feature"><i class="fa-solid fa-check"></i> Envío gratis ilimitado</div>
+        <div class="plan-feature"><i class="fa-solid fa-check"></i> Cashback 5%</div>
+        <div class="plan-feature"><i class="fa-solid fa-check"></i> 4 cupones/mes</div>
+        <div class="plan-feature"><i class="fa-solid fa-check"></i> Soporte 24/7</div>
+        <div class="plan-feature"><i class="fa-solid fa-check"></i> Puntos dobles</div>
+      </div>
+      <button type="button" class="btn-primary club-plan-button purple" onclick="showToast('¡Bienvenido/a a FashClub!', 'fa-crown')">
+        <i class="fa-solid fa-crown"></i> Suscribirme
+      </button>
+    </div>
+
+    <!-- PLAN ANUAL -->
+    <div class="plan-card">
+      <i class="fa-solid fa-gem plan-icon annual-plan-icon"></i>
+      <div class="plan-name">FashClub Anual</div>
+      <div class="plan-price plan-price-yellow">$79.000<span>/año</span></div>
+      <div class="plan-period">Ahorra $29.000 vs mensual</div>
+      <div class="plan-features">
+        <div class="plan-feature"><i class="fa-solid fa-check"></i> Todo lo de Premium</div>
+        <div class="plan-feature"><i class="fa-solid fa-check"></i> Cashback 8%</div>
+        <div class="plan-feature"><i class="fa-solid fa-check"></i> 6 cupones/mes</div>
+        <div class="plan-feature"><i class="fa-solid fa-check"></i> Menú exclusivo</div>
+        <div class="plan-feature"><i class="fa-solid fa-check"></i> Regalo de cumpleaños</div>
+      </div>
+      <button type="button" class="btn-primary club-plan-button yellow" onclick="showToast('¡Plan anual activado!', 'fa-gem')">
+        <i class="fa-solid fa-crown"></i> Mejor valor
+      </button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      © <span th:text="${currentYear} ?: '2026'">2026</span> FASHOTF DELIVERY. Todos los derechos reservados.
+    </div>
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

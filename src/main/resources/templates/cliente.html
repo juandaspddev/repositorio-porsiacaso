@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle} ?: 'Mi Cuenta - Fashotf Delivery'">Mi Cuenta - Fashotf Delivery</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <div class="logo-icon"><i class="fa-solid fa-bolt"></i></div>
+    <span class="logo-text">FASHOTF</span>
+    <span class="logo-sub">DELIVERY</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/"><i class="fa-solid fa-compass"></i> Explorar</a></li>
+    <li><a href="/menu"><i class="fa-solid fa-utensils"></i> Menú</a></li>
+    <li><a href="/ofertas"><i class="fa-solid fa-fire"></i> Ofertas</a></li>
+    <li><a href="/rastreo"><i class="fa-solid fa-map-pin"></i> Rastreo</a></li>
+    <li><a href="/historial"><i class="fa-solid fa-clock-rotate-left"></i> Historial</a></li>
+    <li><a href="/cliente" class="active"><i class="fa-solid fa-user"></i> Mi Cuenta</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="/carrito" class="btn-cart" aria-label="Carrito">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <span class="cart-count" id="cartCount">0</span>
+    </a>
+    <a href="/login" class="btn-login" onclick="cerrarSesionFashotf()">
+      <i class="fa-solid fa-right-from-bracket"></i> Salir
+    </a>
+    <button class="hamburger" onclick="toggleMobile()" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button>
+  </div>
+</nav>
+
+<section class="page-header">
+  <div class="container">
+    <h1><i class="fa-solid fa-user-gear section-icon-orange"></i> Panel de Cliente</h1>
+    <p>Gestiona tu perfil, direcciones y métodos de pago</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="client-layout">
+    <!-- SIDEBAR -->
+    <aside class="client-sidebar">
+      <div class="client-avatar-wrapper">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
+             th:alt="${userName} ?: 'Usuario'"
+             alt="Usuario"
+             class="client-avatar-img" />
+        <div class="client-name" id="sidebarName" th:text="${userName} ?: 'Usuario'">Usuario</div>
+        <div class="client-email" id="sidebarEmail" th:text="${userEmail} ?: ''"></div>
+        <span class="client-tag" th:if="${isPremium == null or isPremium}">
+          <i class="fa-solid fa-crown"></i> FashClub Premium
+        </span>
+      </div>
+      <nav class="client-nav">
+        <button type="button" class="client-nav-btn active" onclick="switchClientTab('perfil', this)">
+          <i class="fa-solid fa-user"></i> Perfil Personal
+        </button>
+        <button type="button" class="client-nav-btn" onclick="switchClientTab('direcciones', this)">
+          <i class="fa-solid fa-location-dot"></i> Mis Direcciones
+        </button>
+        <button type="button" class="client-nav-btn" onclick="switchClientTab('pagos', this)">
+          <i class="fa-solid fa-credit-card"></i> Métodos de Pago
+        </button>
+        <button type="button" class="client-nav-btn" onclick="switchClientTab('ajustes', this)">
+          <i class="fa-solid fa-sliders"></i> Preferencias
+        </button>
+        <a href="/login"
+           class="client-nav-btn logout-btn"
+           style="color: #ff4757; text-decoration: none; display: flex; align-items: center; gap: 10px;"
+           onclick="cerrarSesionFashotf()">
+          <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+        </a>
+      </nav>
+    </aside>
+
+    <!-- CONTENT -->
+    <main>
+      <!-- TAB PERFIL -->
+      <div id="tab-perfil" class="client-tab-content">
+        <div class="client-card">
+          <div class="client-card-title"><span><i class="fa-solid fa-id-card"></i> Datos Personales</span></div>
+          <form onsubmit="event.preventDefault(); syncProfilePreview(); showToast('Información actualizada correctamente', 'fa-check');">
+            <div class="client-form-grid">
+              <div class="form-group">
+                <label for="inputNombre">Nombre Completo</label>
+                <input id="inputNombre" type="text" name="nombre" th:value="${userName} ?: ''" required />
+              </div>
+              <div class="form-group">
+                <label for="inputEmail">Correo Electrónico</label>
+                <input id="inputEmail" type="email" name="email" th:value="${userEmail} ?: ''" required />
+              </div>
+              <div class="form-group">
+                <label for="inputTelefono">Teléfono</label>
+                <input id="inputTelefono" type="tel" name="telefono" th:value="${userPhone} ?: ''" required />
+              </div>
+              <div class="form-group">
+                <label for="inputCiudad">Ciudad</label>
+                <input id="inputCiudad" type="text" name="ciudad" th:value="${userCity} ?: 'Bogotá, Colombia'" required />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary client-save-btn"><i class="fa-solid fa-floppy-disk"></i> Guardar Cambios</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB DIRECCIONES -->
+      <div id="tab-direcciones" class="client-tab-content hidden-form">
+        <div class="client-card">
+          <div class="client-card-title">
+            <span><i class="fa-solid fa-map-location-dot"></i> Direcciones Guardadas</span>
+            <button type="button" class="btn-primary client-btn-small" onclick="showToast('Formulario de nueva dirección abierto', 'fa-plus')">
+              <i class="fa-solid fa-plus"></i> Nueva Dirección
+            </button>
+          </div>
+          <div class="client-stack">
+            <div class="client-address-card">
+              <div>
+                <div class="client-address-name"><i class="fa-solid fa-house section-icon-orange"></i> Casa (Principal)</div>
+                <div class="client-address-meta">Carrera 15 #45-23, Apto 301 · Bogotá</div>
+              </div>
+              <button type="button" class="btn-secondary client-secondary-btn" onclick="showToast('Dirección seleccionada', 'fa-check')">Editar</button>
+            </div>
+            <div class="client-address-card">
+              <div>
+                <div class="client-address-name"><i class="fa-solid fa-briefcase section-icon-teal"></i> Oficina</div>
+                <div class="client-address-meta">Calle 93 #11-19, Oficina 502 · Bogotá</div>
+              </div>
+              <button type="button" class="btn-secondary client-secondary-btn" onclick="showToast('Dirección seleccionada', 'fa-check')">Editar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB PAGOS -->
+      <div id="tab-pagos" class="client-tab-content hidden-form">
+        <div class="client-card">
+          <div class="client-card-title">
+            <span><i class="fa-solid fa-wallet"></i> Métodos de Pago Guardados</span>
+            <button type="button" class="btn-primary client-btn-small" onclick="showToast('Agregar tarjeta iniciado', 'fa-credit-card')">
+              <i class="fa-solid fa-plus"></i> Agregar Tarjeta
+            </button>
+          </div>
+          <div class="client-stack">
+            <div class="client-payment-card">
+              <div class="client-payment-main">
+                <i class="fa-brands fa-cc-visa client-brand-visa"></i>
+                <div>
+                  <div class="client-payment-name">Visa terminado en **** 4829</div>
+                  <div class="client-payment-meta">Vence 12/28 · Principal</div>
+                </div>
+              </div>
+              <span class="tag client-tag-green">Predeterminada</span>
+            </div>
+            <div class="client-payment-card">
+              <div class="client-payment-main">
+                <i class="fa-brands fa-cc-mastercard client-brand-mastercard"></i>
+                <div>
+                  <div class="client-payment-name">Mastercard terminado en **** 8812</div>
+                  <div class="client-payment-meta">Vence 09/27</div>
+                </div>
+              </div>
+              <button type="button" class="btn-secondary client-secondary-btn" onclick="showToast('Tarjeta configurada', 'fa-check')">Usar esta</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB AJUSTES -->
+      <div id="tab-ajustes" class="client-tab-content hidden-form">
+        <div class="client-card">
+          <div class="client-card-title"><span><i class="fa-solid fa-bell"></i> Notificaciones y Seguridad</span></div>
+          <div class="client-toggle-list">
+            <label class="client-toggle-row">
+              <span>Recibir estado de pedidos por SMS / WhatsApp</span>
+              <input type="checkbox" checked />
+            </label>
+            <label class="client-toggle-row">
+              <span>Ofertas y promociones exclusivas por Email</span>
+              <input type="checkbox" checked />
+            </label>
+            <label class="client-toggle-row">
+              <span>Autenticación de dos factores (2FA)</span>
+              <input type="checkbox" />
+            </label>
+          </div>
+          <button type="button" class="btn-primary client-preferences-btn" onclick="showToast('Preferencias guardadas', 'fa-check')">
+            <i class="fa-solid fa-sliders"></i> Actualizar Preferencias
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      © <span th:text="${currentYear} ?: '2026'">2026</span> FASHOTF DELIVERY. Todos los derechos reservados.
+    </div>
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script>
+function switchClientTab(tabName, btn) {
+  document.querySelectorAll('.client-nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.client-tab-content').forEach(c => {
+    c.classList.remove('hidden-form');
+    c.style.display = 'none';
+  });
+  const target = document.getElementById('tab-' + tabName);
+  if (target) target.style.display = 'block';
+}
+
+function syncProfilePreview() {
+  const nameVal = document.getElementById('inputNombre')?.value;
+  const emailVal = document.getElementById('inputEmail')?.value;
+  const sidebarName = document.getElementById('sidebarName');
+  const sidebarEmail = document.getElementById('sidebarEmail');
+  if (sidebarName && nameVal) sidebarName.textContent = nameVal;
+  if (sidebarEmail && emailVal) sidebarEmail.textContent = emailVal;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const rawUser = sessionStorage.getItem('usuarioFashotf');
+  if (!rawUser) return;
+
+  try {
+    const u = JSON.parse(rawUser);
+    const fullName = `${u.nombre || ''} ${u.apellido || ''}`.trim();
+    const sidebarName = document.getElementById('sidebarName');
+    const sidebarEmail = document.getElementById('sidebarEmail');
+    const inputNombre = document.getElementById('inputNombre');
+    const inputEmail = document.getElementById('inputEmail');
+    const inputTelefono = document.getElementById('inputTelefono');
+    const avatarImg = document.querySelector('.client-avatar-img');
+
+    if (fullName) {
+      if (sidebarName) sidebarName.textContent = fullName;
+      if (inputNombre) inputNombre.value = fullName;
+      if (avatarImg) avatarImg.alt = fullName;
+    }
+    if (u.correo) {
+      if (sidebarEmail) sidebarEmail.textContent = u.correo;
+      if (inputEmail) inputEmail.value = u.correo;
+    }
+    if (u.telefono && inputTelefono) {
+      inputTelefono.value = u.telefono;
+    }
+  } catch (e) {
+    console.warn('No se pudo leer usuarioFashotf desde sessionStorage', e);
+  }
+});
+</script>
+</body>
+</html>

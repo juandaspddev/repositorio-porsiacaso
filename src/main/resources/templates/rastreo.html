@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle} ?: 'Rastreo en Vivo - Fashotf Delivery'">Rastreo en Vivo - Fashotf Delivery</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <div class="logo-icon"><i class="fa-solid fa-bolt"></i></div>
+    <span class="logo-text">FASHOTF</span>
+    <span class="logo-sub">DELIVERY</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/"><i class="fa-solid fa-compass"></i> Explorar</a></li>
+    <li><a href="/menu"><i class="fa-solid fa-utensils"></i> Menú</a></li>
+    <li><a href="/ofertas"><i class="fa-solid fa-fire"></i> Ofertas</a></li>
+    <li><a href="/rastreo" class="active"><i class="fa-solid fa-map-pin"></i> Rastreo</a></li>
+    <li><a href="/historial"><i class="fa-solid fa-clock-rotate-left"></i> Historial</a></li>
+    <li><a href="/cliente"><i class="fa-solid fa-user"></i> Mi Cuenta</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="/carrito" class="btn-cart" aria-label="Carrito">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <span class="cart-count" id="cartCount">0</span>
+    </a>
+    <a href="/login" class="btn-login"><i class="fa-solid fa-right-to-bracket"></i> Sesión</a>
+    <button type="button" class="hamburger" onclick="toggleMobile()" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button>
+  </div>
+</nav>
+
+<section class="page-header">
+  <div class="container">
+    <h1 class="page-header-title"><i class="fa-solid fa-map-pin"></i> Rastreo en Vivo</h1>
+    <p>Sigue tu pedido en tiempo real desde la cocina hasta tu puerta</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="rastreo-layout">
+    <div>
+      <div class="map-container">
+        <div class="map-grid-overlay"></div>
+        <div class="map-line map-line-top"></div>
+        <div class="map-line map-line-bottom"></div>
+        <div class="map-line map-line-left"></div>
+        <div class="map-line map-line-right"></div>
+
+        <div class="origin-pin"><i class="fa-solid fa-store"></i></div>
+        <div class="dest-pin"><i class="fa-solid fa-house"></i></div>
+
+        <div class="rider-path">
+          <div class="rider-dot"><i class="fa-solid fa-motorcycle"></i></div>
+        </div>
+
+        <div class="map-label map-label-a"><i class="fa-solid fa-house"></i> Tu dirección</div>
+        <div class="map-label map-label-b"><i class="fa-solid fa-store"></i> Restaurante</div>
+
+        <div class="eta-box">
+          <div class="eta-label">LLEGA EN</div>
+          <div class="eta-time" id="etaTimer" th:text="${etaMinutos} ?: '18'">18</div>
+          <div class="eta-minutes">MINUTOS</div>
+        </div>
+      </div>
+
+      <div class="location-row">
+        <div class="location-box">
+          <i class="fa-solid fa-store icon-orange"></i>
+          <div><div class="location-title">Origen</div><div class="location-text">Burger Palace, Calle 80</div></div>
+        </div>
+        <div class="location-box">
+          <i class="fa-solid fa-location-dot icon-teal"></i>
+          <div><div class="location-title">Destino</div><div class="location-text">Cra 15 #45-23, Apt 301</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-panel">
+      <div class="panel-card">
+        <div class="eta-big">
+          <div class="eta-num" id="etaBig" th:text="${etaMinutos} ?: '18'">18</div>
+          <div class="eta-lbl">MINUTOS ESTIMADOS</div>
+        </div>
+        <div class="status-inline">
+          <i class="fa-solid fa-circle"></i> Tu pedido está en camino
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3><i class="fa-solid fa-list-check"></i> Estado del pedido</h3>
+        <div class="steps">
+          <div class="step done">
+            <div class="step-icon"><i class="fa-solid fa-check"></i></div>
+            <div class="step-text"><div class="step-title">Pedido confirmado</div><div class="step-sub">Hace 5 min · Pago procesado</div></div>
+          </div>
+          <div class="step done">
+            <div class="step-icon"><i class="fa-solid fa-fire"></i></div>
+            <div class="step-text"><div class="step-title">Preparando tu pedido</div><div class="step-sub">Hace 3 min · Burger Palace</div></div>
+          </div>
+          <div class="step active">
+            <div class="step-icon"><i class="fa-solid fa-motorcycle"></i></div>
+            <div class="step-text"><div class="step-title">En camino</div><div class="step-sub">Carlos M. recogió tu pedido</div></div>
+          </div>
+          <div class="step pending">
+            <div class="step-icon"><i class="fa-solid fa-house"></i></div>
+            <div class="step-text">
+              <div class="step-title">Entrega</div>
+              <div class="step-sub">Estimado: ~<span id="etaStep" th:text="${etaMinutos} ?: '18'">18</span> minutos</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3><i class="fa-solid fa-motorcycle"></i> Tu repartidor</h3>
+        <div class="rider-card">
+          <div class="rider-avatar">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80" alt="Carlos M." />
+          </div>
+          <div>
+            <div class="rider-name">Carlos Martínez</div>
+            <div class="rider-stats"><i class="fa-solid fa-star star-yellow"></i> 4.9 · 1,243 entregas</div>
+          </div>
+          <div class="rider-actions">
+            <button type="button" class="icon-btn" onclick="showToast('Llamando a Carlos...', 'fa-phone')"><i class="fa-solid fa-phone"></i></button>
+            <button type="button" class="icon-btn" onclick="showToast('Chat abierto con el repartidor', 'fa-comment')"><i class="fa-solid fa-comment"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3><i class="fa-solid fa-receipt"></i> Tu pedido</h3>
+        <div class="order-items">
+          <div class="order-item">
+            <span th:text="${item1Nombre} ?: 'Doble Bacon Burger x1'">Doble Bacon Burger x1</span>
+            <span id="item1Price"></span>
+          </div>
+          <div class="order-item">
+            <span th:text="${item2Nombre} ?: 'Frappé Caramelo x1'">Frappé Caramelo x1</span>
+            <span id="item2Price"></span>
+          </div>
+          <div class="order-item"><span>Domicilio</span><span>Gratis</span></div>
+          <div class="order-item order-item-total">
+            <span>Total</span>
+            <span class="order-total" id="orderTotal"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      © <span th:text="${currentYear} ?: '2026'">2026</span> FASHOTF DELIVERY. Todos los derechos reservados.
+    </div>
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script th:inline="javascript">
+const item1Precio = /*[[${item1Precio}]]*/ 14500;
+const item2Precio = /*[[${item2Precio}]]*/ 6500;
+const totalPedido = /*[[${totalPedido}]]*/ (item1Precio + item2Precio);
+let eta = /*[[${etaMinutos}]]*/ 18;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const item1El = document.getElementById('item1Price');
+  const item2El = document.getElementById('item2Price');
+  const totalEl = document.getElementById('orderTotal');
+
+  if (item1El) item1El.textContent = formatCOP(item1Precio);
+  if (item2El) item2El.textContent = formatCOP(item2Precio);
+  if (totalEl) totalEl.textContent = formatCOP(totalPedido);
+});
+
+setInterval(() => {
+  if (eta > 1) {
+    eta--;
+    const etaTimer = document.getElementById('etaTimer');
+    const etaBig = document.getElementById('etaBig');
+    const etaStep = document.getElementById('etaStep');
+    if (etaTimer) etaTimer.textContent = eta;
+    if (etaBig) etaBig.textContent = eta;
+    if (etaStep) etaStep.textContent = eta;
+  }
+}, 30000);
+</script>
+</body>
+</html>

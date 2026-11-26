@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle} ?: 'Historial - Fashotf Delivery'">Historial - Fashotf Delivery</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <div class="logo-icon"><i class="fa-solid fa-bolt"></i></div>
+    <span class="logo-text">FASHOTF</span>
+    <span class="logo-sub">DELIVERY</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/"><i class="fa-solid fa-compass"></i> Explorar</a></li>
+    <li><a href="/menu"><i class="fa-solid fa-utensils"></i> Menú</a></li>
+    <li><a href="/ofertas"><i class="fa-solid fa-fire"></i> Ofertas</a></li>
+    <li><a href="/rastreo"><i class="fa-solid fa-map-pin"></i> Rastreo</a></li>
+    <li><a href="/historial" class="active"><i class="fa-solid fa-clock-rotate-left"></i> Historial</a></li>
+    <li><a href="/cliente"><i class="fa-solid fa-user"></i> Mi Cuenta</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="/carrito" class="btn-cart" aria-label="Carrito">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <span class="cart-count" id="cartCount">0</span>
+    </a>
+    <a href="/login" class="btn-login"><i class="fa-solid fa-right-to-bracket"></i> Sesión</a>
+    <button class="hamburger" onclick="toggleMobile()" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button>
+  </div>
+</nav>
+
+<section class="page-header">
+  <div class="container">
+    <h1 class="page-header-title"><i class="fa-solid fa-clock-rotate-left section-icon-orange"></i> Historial de Pedidos</h1>
+    <p>Consulta tus órdenes anteriores y repite tus favoritos en un clic</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="cats-row" style="margin-bottom: 24px;" aria-label="Filtrar pedidos por estado">
+    <button type="button" class="cat-chip active" onclick="filterOrders(this, 'todos')">Todos</button>
+    <button type="button" class="cat-chip" onclick="filterOrders(this, 'entregado')"><i class="fa-solid fa-circle-check"></i> Entregados</button>
+    <button type="button" class="cat-chip" onclick="filterOrders(this, 'cancelado')"><i class="fa-solid fa-circle-xmark"></i> Cancelados</button>
+  </div>
+
+  <div id="ordersList" class="cart-items"></div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      © <span th:text="${currentYear} ?: '2026'">2026</span> FASHOTF DELIVERY. Todos los derechos reservados.
+    </div>
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script>
+const ORDERS_HISTORY = [
+  {
+    code: '#FSH-1048',
+    date: 'Hoy · 19:40',
+    restaurant: 'Burger Palace',
+    status: 'entregado',
+    statusLabel: 'Entregado',
+    item: {
+      id: 1,
+      name: 'Doble Bacon Burger',
+      price: 14500,
+      image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=300&q=80'
+    },
+    qty: 2,
+    total: 29000
+  },
+  {
+    code: '#FSH-1039',
+    date: 'Ayer · 20:15',
+    restaurant: 'Pizza Roma',
+    status: 'entregado',
+    statusLabel: 'Entregado',
+    item: {
+      id: 2,
+      name: 'Pizza Napolitana',
+      price: 16000,
+      image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=300&q=80'
+    },
+    qty: 1,
+    total: 19500
+  },
+  {
+    code: '#FSH-1021',
+    date: '18 Nov · 13:05',
+    restaurant: 'Tokyo House',
+    status: 'cancelado',
+    statusLabel: 'Cancelado',
+    item: {
+      id: 4,
+      name: 'Sushi Maki Roll x12',
+      price: 22000,
+      image: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=300&q=80'
+    },
+    qty: 1,
+    total: 22000
+  }
+];
+
+let currentOrderFilter = 'todos';
+
+function filterOrders(btn, status) {
+  document.querySelectorAll('.cats-row .cat-chip').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  currentOrderFilter = status;
+  renderOrders();
+}
+
+function reorderItem(idx) {
+  const order = ORDERS_HISTORY[idx];
+  if (!order) return;
+  for (let i = 0; i < order.qty; i++) {
+    addToCart(order.item);
+  }
+  showToast(`Se agregaron ${order.qty}x ${order.item.name} al carrito`, 'fa-rotate-right');
+}
+
+function renderOrders() {
+  const container = document.getElementById('ordersList');
+  if (!container) return;
+
+  const list = currentOrderFilter === 'todos'
+    ? ORDERS_HISTORY
+    : ORDERS_HISTORY.filter(o => o.status === currentOrderFilter);
+
+  if (!list.length) {
+    container.innerHTML = `
+      <div class="empty-cart">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <h2>No hay pedidos en este estado</h2>
+        <p>Explora el menú y haz tu próximo pedido</p>
+        <a href="/menu" class="btn-primary"><i class="fa-solid fa-utensils"></i> Ver Menú</a>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = list.map((o) => {
+    const realIndex = ORDERS_HISTORY.indexOf(o);
+    return `
+      <div class="cart-item">
+        <div class="cart-item-img">
+          <img src="${o.item.image}" alt="${o.item.name}" />
+        </div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${o.code} · ${o.item.name} (x${o.qty})</div>
+          <div class="cart-item-rest"><i class="fa-solid fa-store"></i> ${o.restaurant} · ${o.date}</div>
+          <div style="margin-top: 6px;">
+            <span class="tag">${o.statusLabel}</span>
+          </div>
+        </div>
+        <div class="cart-item-actions">
+          <div class="cart-item-price">${formatCOP(o.total)}</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn-primary client-btn-small" onclick="reorderItem(${realIndex})">
+              <i class="fa-solid fa-rotate-right"></i> Repetir
+            </button>
+            <a href="/rastreo" class="btn-secondary client-secondary-btn">Rastrear</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', renderOrders);
+</script>
+</body>
+</html>

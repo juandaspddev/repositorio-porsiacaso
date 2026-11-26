@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle} ?: 'Ofertas Flash - Fashotf Delivery'">Ofertas Flash - Fashotf Delivery</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <div class="logo-icon"><i class="fa-solid fa-bolt"></i></div>
+    <span class="logo-text">FASHOTF</span>
+    <span class="logo-sub">DELIVERY</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/"><i class="fa-solid fa-compass"></i> Explorar</a></li>
+    <li><a href="/menu"><i class="fa-solid fa-utensils"></i> Menú</a></li>
+    <li><a href="/ofertas" class="active"><i class="fa-solid fa-fire"></i> Ofertas</a></li>
+    <li><a href="/rastreo"><i class="fa-solid fa-map-pin"></i> Rastreo</a></li>
+    <li><a href="/historial"><i class="fa-solid fa-clock-rotate-left"></i> Historial</a></li>
+    <li><a href="/cliente"><i class="fa-solid fa-user"></i> Mi Cuenta</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="/carrito" class="btn-cart" aria-label="Carrito">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <span class="cart-count" id="cartCount">0</span>
+    </a>
+    <a href="/login" class="btn-login"><i class="fa-solid fa-right-to-bracket"></i> Sesión</a>
+    <button class="hamburger" onclick="toggleMobile()" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button>
+  </div>
+</nav>
+
+<section class="page-header">
+  <div class="container">
+    <h1 class="page-header-title"><i class="fa-solid fa-bolt"></i> Ofertas Flash</h1>
+    <p>Descuentos especiales por tiempo limitado</p>
+  </div>
+</section>
+
+<div class="container offers-page">
+  <div class="flash-header">
+    <div>
+      <div class="flash-title"><i class="fa-solid fa-fire"></i> OFERTAS DEL DÍA</div>
+      <div class="flash-sub">Aprovecha antes de que expire la cuenta regresiva</div>
+    </div>
+    <div>
+      <div class="countdown-caption">TERMINA EN</div>
+      <div class="countdown">
+        <div class="countdown-unit"><span class="countdown-num" id="hours">05</span><span class="countdown-lbl">Horas</span></div>
+        <div class="countdown-sep">:</div>
+        <div class="countdown-unit"><span class="countdown-num" id="minutes">32</span><span class="countdown-lbl">Min</span></div>
+        <div class="countdown-sep">:</div>
+        <div class="countdown-unit"><span class="countdown-num" id="seconds">47</span><span class="countdown-lbl">Seg</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="offers-grid" id="offersGrid"></div>
+
+  <div class="section-divider"><h2><i class="fa-solid fa-ticket"></i> Cupones disponibles</h2></div>
+
+  <div class="coupon-grid">
+    <div class="coupon-card">
+      <div>
+        <div class="coupon-code">FASH10</div>
+        <div class="coupon-tag">PREMIUM</div>
+      </div>
+      <button type="button" class="coupon-btn" onclick="copyCoupon('FASH10')">
+        <i class="fa-solid fa-copy"></i> Copiar
+      </button>
+    </div>
+    <div class="coupon-card">
+      <div>
+        <div class="coupon-code">FAST20</div>
+        <div class="coupon-tag">DELIVERY</div>
+      </div>
+      <button type="button" class="coupon-btn" onclick="copyCoupon('FAST20')">
+        <i class="fa-solid fa-copy"></i> Copiar
+      </button>
+    </div>
+    <div class="coupon-card">
+      <div>
+        <div class="coupon-code">VIP25</div>
+        <div class="coupon-tag">CLUB</div>
+      </div>
+      <button type="button" class="coupon-btn" onclick="copyCoupon('VIP25')">
+        <i class="fa-solid fa-copy"></i> Copiar
+      </button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      © <span th:text="${currentYear} ?: '2026'">2026</span> FASHOTF DELIVERY. Todos los derechos reservados.
+    </div>
+  </div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script src="/js/products.js"></script>
+<script>
+function copyCoupon(code) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).catch(() => {});
+  }
+  showToast(`Código ${code} copiado al portapapeles`, 'fa-copy');
+}
+
+function updateCountdown() {
+  const now = new Date();
+  const end = new Date(now);
+  end.setHours(23, 59, 59, 0);
+  const diff = Math.max(0, end - now);
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  const hoursEl = document.getElementById('hours');
+  const minutesEl = document.getElementById('minutes');
+  const secondsEl = document.getElementById('seconds');
+  if (hoursEl) hoursEl.textContent = String(h).padStart(2, '0');
+  if (minutesEl) minutesEl.textContent = String(m).padStart(2, '0');
+  if (secondsEl) secondsEl.textContent = String(s).padStart(2, '0');
+}
+
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+const OFFERS = [
+  { id: 1, n: 'Doble Bacon Burger', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80', r: 'Burger Palace', orig: 14500, disc: 30 },
+  { id: 2, n: 'Pizza 4 Quesos', img: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=400&q=80', r: 'Pizza Roma', orig: 16000, disc: 25 },
+  { id: 4, n: 'Sushi Roll x20', img: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=400&q=80', r: 'Tokyo House', orig: 28000, disc: 40 },
+  { id: 3, n: 'Bowl Saludable', img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80', r: 'Fresh Bowl', orig: 15900, disc: 20 },
+  { id: 5, n: 'Pollo Frito x8', img: 'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=400&q=80', r: 'Chicken Bros', orig: 18000, disc: 35 },
+  { id: 1, n: 'Combo Burger + Papas', img: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=400&q=80', r: 'Burger Palace', orig: 22000, disc: 15 },
+  { id: 6, n: 'Tiramisú Artesanal', img: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=400&q=80', r: 'Sweet Corner', orig: 9500, disc: 30 },
+  { id: 7, n: 'Smoothie Tropical', img: 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=400&q=80', r: 'Café Urbano', orig: 7000, disc: 20 }
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+  const grid = document.getElementById('offersGrid');
+  if (!grid) return;
+
+  grid.innerHTML = OFFERS.map(o => {
+    const np = Math.round(o.orig * (1 - o.disc / 100));
+    const safeName = escapeJsString(o.n);
+    const safeImg = escapeJsString(o.img);
+    return `
+      <div class="offer-card" onclick="addToCart({id:${o.id}, name:'${safeName}', price:${np}, image:'${safeImg}'})">
+        <div class="offer-img">
+          <img src="${o.img}" alt="${o.n}" loading="lazy" />
+          <div class="offer-discount">-${o.disc}%</div>
+        </div>
+        <div class="offer-body">
+          <div class="offer-name">${o.n}</div>
+          <div class="offer-rest"><i class="fa-solid fa-store"></i> ${o.r}</div>
+          <div class="price-row">
+            <span class="price-new">${formatCOP(np)}</span>
+            <span class="price-old">${formatCOP(o.orig)}</span>
+          </div>
+          <div class="offer-actions">
+            <span class="timer-badge"><i class="fa-solid fa-clock"></i> Solo hoy</span>
+            <button type="button" class="btn-add" onclick="event.stopPropagation(); addToCart({id:${o.id}, name:'${safeName}', price:${np}, image:'${safeImg}'})">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+});
+</script>
+</body>
+</html>
